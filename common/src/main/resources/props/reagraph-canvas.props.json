@@ -3,15 +3,15 @@
   "properties": {
     "nodes": {
       "type": "array",
-      "description": "Array of graph nodes. Each node must have a unique 'id'. Optional fields: 'label', 'fill', 'size', 'data' (arbitrary metadata).",
+      "description": "Array of graph nodes. Required: id. Optional: label, fill, size, data (arbitrary metadata shown in card body).",
       "items": {
         "type": "object",
         "properties": {
-          "id":    { "type": "string",  "description": "Unique node identifier" },
-          "label": { "type": "string",  "description": "Display label" },
-          "fill":  { "type": "string",  "description": "Node colour (CSS colour string)" },
-          "size":  { "type": "number",  "description": "Node size override" },
-          "data":  { "type": "object",  "description": "Arbitrary metadata — surfaced in onNodeClick event payload" }
+          "id":    { "type": "string" },
+          "label": { "type": "string" },
+          "fill":  { "type": "string" },
+          "size":  { "type": "number" },
+          "data":  { "type": "object" }
         },
         "required": ["id"]
       },
@@ -19,14 +19,14 @@
     },
     "edges": {
       "type": "array",
-      "description": "Array of graph edges. Each edge must have a unique 'id', a 'source' node id, and a 'target' node id.",
+      "description": "Array of graph edges. Required: id, source, target. Optional: label.",
       "items": {
         "type": "object",
         "properties": {
-          "id":     { "type": "string", "description": "Unique edge identifier" },
-          "source": { "type": "string", "description": "Source node id" },
-          "target": { "type": "string", "description": "Target node id" },
-          "label":  { "type": "string", "description": "Edge label" }
+          "id":     { "type": "string" },
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "label":  { "type": "string" }
         },
         "required": ["id", "source", "target"]
       },
@@ -34,53 +34,67 @@
     },
     "layoutType": {
       "type": "string",
-      "description": "Graph layout algorithm",
-      "enum": [
-        "forceDirected2d",
-        "forceDirected3d",
-        "treeTd2d",
-        "treeTd3d",
-        "treeLr2d",
-        "treeLr3d",
-        "radialOut2d",
-        "radialOut3d",
-        "hierarchicalTd",
-        "hierarchicalLr",
-        "circular2d"
-      ],
+      "enum": ["forceDirected2d","forceDirected3d","treeTd2d","treeTd3d","treeLr2d","treeLr3d","radialOut2d","radialOut3d","hierarchicalTd","hierarchicalLr","circular2d"],
       "default": "forceDirected2d"
     },
     "theme": {
       "type": "string",
-      "description": "Visual theme for the graph",
       "enum": ["light", "dark"],
       "default": "dark"
     },
     "labelType": {
       "type": "string",
-      "description": "Which labels to render",
       "enum": ["all", "nodes", "edges", "none"],
-      "default": "all"
+      "default": "nodes",
+      "description": "Which labels to render. Use 'none' when nodeDisplayType is 'card' to avoid duplicate labels."
     },
     "draggable": {
       "type": "boolean",
-      "description": "Allow nodes to be repositioned by dragging",
       "default": true
     },
     "animated": {
       "type": "boolean",
-      "description": "Animate layout transitions",
       "default": true
     },
     "cameraMode": {
       "type": "string",
-      "description": "Camera interaction mode",
       "enum": ["pan", "rotate", "orbit"],
       "default": "pan"
     },
+    "nodeDisplayType": {
+      "type": "string",
+      "enum": ["default", "card"],
+      "default": "default",
+      "description": "How to render nodes. 'default' uses reagraph's built-in sphere. 'card' renders an HTML card showing the node label and any data properties."
+    },
+    "nodeCard": {
+      "type": "object",
+      "description": "Styling for card-style nodes. Only used when nodeDisplayType is 'card'.",
+      "properties": {
+        "width":            { "type": "number", "default": 160,       "description": "Card width in pixels" },
+        "background":       { "type": "string", "default": "#1e1e2e", "description": "Card body background colour" },
+        "headerBackground": { "type": "string", "default": "#2a2a3e", "description": "Header background colour" },
+        "headerColor":      { "type": "string", "default": "#ffffff", "description": "Header text colour" },
+        "bodyColor":        { "type": "string", "default": "#cccccc", "description": "Body text colour" },
+        "borderColor":      { "type": "string", "default": "#444466", "description": "Card border colour" },
+        "borderRadius":     { "type": "number", "default": 6,         "description": "Border radius in pixels" },
+        "fontSize":         { "type": "number", "default": 12,        "description": "Font size in pixels" },
+        "padding":          { "type": "number", "default": 6,         "description": "Body padding in pixels" }
+      },
+      "default": {
+        "width": 160,
+        "background": "#1e1e2e",
+        "headerBackground": "#2a2a3e",
+        "headerColor": "#ffffff",
+        "bodyColor": "#cccccc",
+        "borderColor": "#444466",
+        "borderRadius": 6,
+        "fontSize": 12,
+        "padding": 6
+      }
+    },
     "style": {
-      "$ref": "urn:ignition-schema:schemas/style-properties.schema.json",
-      "description": "Standard Perspective style properties (background colour, border, etc.)"
+      "$ref": "urn:ignition-schema:schemas/style-properties.schema.json"
     }
   }
 }

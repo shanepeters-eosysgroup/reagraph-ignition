@@ -17,6 +17,7 @@ import {
   darkTheme,
   Theme,
 } from "reagraph";
+import { Html } from "@react-three/drei";
 
 export const COMPONENT_ID = "dev.perspective.reagraph.canvas";
 
@@ -38,6 +39,18 @@ export interface EdgeProp {
   label?: string;
 }
 
+export interface NodeCardStyle {
+  width?: number;
+  background?: string;
+  headerBackground?: string;
+  headerColor?: string;
+  bodyColor?: string;
+  borderColor?: string;
+  borderRadius?: number;
+  fontSize?: number;
+  padding?: number;
+}
+
 export interface ReagraphCanvasProps {
   nodes: NodeProp[];
   edges: EdgeProp[];
@@ -47,11 +60,105 @@ export interface ReagraphCanvasProps {
   draggable: boolean;
   animated: boolean;
   cameraMode: "pan" | "rotate" | "orbit";
+  nodeDisplayType: "default" | "card";
+  nodeCard: NodeCardStyle;
 }
 
 // ---------------------------------------------------------------------------
-// InnerGraph — rendered entirely by our bundled React 19 via createRoot.
-// Reagraph and react-three/fiber live here, isolated from Perspective's React.
+// NodeCard — rendered by Html inside the React 19 / r3f canvas
+// ---------------------------------------------------------------------------
+interface NodeCardProps {
+  node: any; // InternalGraphNode — typed as any to avoid importing internal types
+  style: NodeCardStyle;
+  onClick?: () => void;
+}
+
+const NodeCard: React.FC<NodeCardProps> = ({ node, style, onClick }) => {
+  const s: Required<NodeCardStyle> = {
+    width:            style.width            ?? 160,
+    background:       style.background       ?? "#1e1e2e",
+    headerBackground: style.headerBackground ?? "#2a2a3e",
+    headerColor:      style.headerColor      ?? "#ffffff",
+    bodyColor:        style.bodyColor        ?? "#cccccc",
+    borderColor:      style.borderColor      ?? "#444466",
+    borderRadius:     style.borderRadius     ?? 6,
+    fontSize:         style.fontSize         ?? 12,
+    padding:          style.padding          ?? 6,
+  };
+
+  const dataEntries = Object.entries((node.data as Record<string, unknown>) ?? {});
+
+  return (
+    // distanceFactor makes the card scale with zoom, like a normal node
+    <Html center distanceFactor={120}>
+      <div
+        onClick={onClick}
+        style={{
+          width: s.width,
+          background: s.background,
+          border: `1px solid ${s.borderColor}`,
+          borderRadius: s.borderRadius,
+          overflow: "hidden",
+          fontFamily: "sans-serif",
+          fontSize: s.fontSize,
+          cursor: "pointer",
+          userSelect: "none",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
+          pointerEvents: "all",
+        }}
+      >
+        {/* Header */}
+        <div style={{
+          background: s.headerBackground,
+          color: s.headerColor,
+          padding: `${s.padding}px ${s.padding * 1.5}px`,
+          fontWeight: "bold",
+          textAlign: "center",
+          borderBottom: `1px solid ${s.borderColor}`,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}>
+          {node.label ?? node.id}
+        </div>
+
+        {/* Data rows */}
+        {dataEntries.length > 0 && (
+          <div style={{
+            padding: s.padding,
+            color: s.bodyColor,
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+          }}>
+            {dataEntries.map(([key, value]) => (
+              <div key={key} style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 8,
+                lineHeight: 1.4,
+              }}>
+                <span style={{ opacity: 0.65, flexShrink: 0 }}>{key}:</span>
+                <span style={{
+                  textAlign: "right",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  maxWidth: "65%",
+                }}>
+                  {String(value)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Html>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// InnerGraph — rendered entirely by our bundled React 19 via createRoot
 // ---------------------------------------------------------------------------
 interface InnerGraphProps extends ReagraphCanvasProps {
   onNodeClick?: (node: GraphNode) => void;
@@ -63,6 +170,7 @@ const InnerGraph: React.FC<InnerGraphProps> = (props) => {
   const {
     nodes, edges, layoutType, theme, labelType,
     draggable, animated, cameraMode,
+    nodeDisplayType, nodeCard,
     onNodeClick, onEdgeClick, onCanvasClick,
   } = props;
 
@@ -84,36 +192,46 @@ const InnerGraph: React.FC<InnerGraphProps> = (props) => {
     );
   }
 
+  // When using card nodes, hide reagraph's built-in label since the card
+  // already shows it, and use a transparent fill so no sphere is visible.
+  const isCard = nodeDisplayType === "card";
+
   return (
     <GraphCanvas
       nodes={graphNodes}
       edges={graphEdges}
       layoutType={layoutType ?? "forceDirected2d"}
       theme={graphTheme}
-      labelType={labelType ?? "all"}
+      labelType={isCard ? "none" : (labelType ?? "nodes")}
       draggable={draggable ?? true}
       animated={animated ?? true}
       cameraMode={cameraMode ?? "pan"}
       onNodeClick={onNodeClick}
       onEdgeClick={onEdgeClick}
       onCanvasClick={onCanvasClick}
+      // Custom node renderer — only active when nodeDisplayType === "card"
+      renderNode={isCard ? ({ node, opacity }) => (
+        <group>
+          {/* Invisible sphere keeps reagraph's click/drag/layout logic working */}
+          <mesh visible={false}>
+            <sphereGeometry args={[8]} />
+            <meshBasicMaterial transparent opacity={0} />
+          </mesh>
+          <NodeCard
+            node={node}
+            style={nodeCard ?? {}}
+            onClick={() => onNodeClick?.(node as unknown as GraphNode)}
+          />
+        </group>
+      ) : undefined}
     />
   );
 };
 
 // ---------------------------------------------------------------------------
-// ReagraphCanvas — the Perspective component.
-//
-// This class extends PerspectiveClient.Component (backed by Perspective's React).
-// Its render() method deliberately avoids JSX and calls window.React.createElement
-// directly so the elements it returns are created by Perspective's React instance,
-// not our bundled React 19. This prevents the "two React instances" conflict.
-//
-// The actual graph rendering is delegated to InnerGraph via createRoot(), which
-// runs in a completely isolated React 19 tree inside the inner div.
+// ReagraphCanvas — Perspective component shell (see earlier comment re: React isolation)
 // ---------------------------------------------------------------------------
 export class ReagraphCanvas extends Component<ComponentProps<ReagraphCanvasProps>> {
-  // Plain callback ref — no React.createRef() so there's no React version dependency
   private innerContainer: HTMLDivElement | null = null;
   private react19Root: Root | null = null;
 
@@ -155,8 +273,6 @@ export class ReagraphCanvas extends Component<ComponentProps<ReagraphCanvasProps
   private syncGraph() {
     if (!this.react19Root) return;
     const { props } = this.props;
-    // React.createElement here uses our bundled React 19 — correct, since this
-    // element is consumed by the React 19 createRoot, not Perspective's React.
     this.react19Root.render(
       React.createElement(InnerGraph, {
         ...props,
@@ -169,20 +285,13 @@ export class ReagraphCanvas extends Component<ComponentProps<ReagraphCanvasProps
 
   render() {
     const { emit } = this.props;
-
-    // IMPORTANT: Use window.React.createElement (Perspective's React instance)
-    // so these elements are compatible with Perspective's rendering tree.
-    // Using JSX here would call our bundled React 19 createElement, which would
-    // produce elements incompatible with Perspective's React, causing error #31.
     const h = (window as any).React.createElement;
-
     return h("div",
       {
         ...emit({ classes: ["reagraph-canvas-wrapper"] }),
         style: { width: "100%", height: "100%", position: "relative" },
       },
       h("div", {
-        // Callback ref — no React version dependency
         ref: (el: HTMLDivElement | null) => { this.innerContainer = el; },
         style: { width: "100%", height: "100%", position: "absolute", inset: 0 },
       })
@@ -200,14 +309,16 @@ export class ReagraphCanvasMeta implements ComponentMeta {
 
   getPropsReducer(tree: PropertyTree): ReagraphCanvasProps {
     return {
-      nodes:      tree.readArray("nodes",      []),
-      edges:      tree.readArray("edges",      []),
-      layoutType: tree.readString("layoutType", "forceDirected2d") as LayoutTypes,
-      theme:      tree.readString("theme",      "dark") as "light" | "dark",
-      labelType:  tree.readString("labelType",  "all") as "all" | "nodes" | "edges" | "none",
-      draggable:  tree.readBoolean("draggable", true),
-      animated:   tree.readBoolean("animated",  true),
-      cameraMode: tree.readString("cameraMode", "pan") as "pan" | "rotate" | "orbit",
+      nodes:           tree.readArray("nodes",           []),
+      edges:           tree.readArray("edges",           []),
+      layoutType:      tree.readString("layoutType",      "forceDirected2d") as LayoutTypes,
+      theme:           tree.readString("theme",           "dark") as "light" | "dark",
+      labelType:       tree.readString("labelType",       "nodes") as "all" | "nodes" | "edges" | "none",
+      draggable:       tree.readBoolean("draggable",      true),
+      animated:        tree.readBoolean("animated",       true),
+      cameraMode:      tree.readString("cameraMode",      "pan") as "pan" | "rotate" | "orbit",
+      nodeDisplayType: tree.readString("nodeDisplayType", "default") as "default" | "card",
+      nodeCard:        tree.readObject("nodeCard",        {}) as NodeCardStyle,
     };
   }
 }
