@@ -1,0 +1,18 @@
+# Copy this file to gradle.properties and fill in your gateway details.
+# DO NOT commit gradle.properties — it contains credentials.
+
+# Your Ignition gateway address for deployModl
+ignition.host=localhost
+ignition.port=8088
+
+# Uncomment if your gateway uses HTTPS
+# ignition.useHttps=true
+
+# Gateway credentials for module deployment
+ignition.user=admin
+ignition.password=password
+
+# Module signing — leave blank for unsigned dev builds
+# signModule=false
+
+version=1.0.0-SNAPSHOT

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This file is generated/merged by the Ignition module Gradle plugin into the
+  final .modl archive.  You do not normally edit this by hand — the plugin reads
+  the ignitionModule { } block in build.gradle.kts and produces module.xml for you.
+
+  It is included here purely for reference / documentation purposes.
+-->
+<modules>
+    <module>
+        <id>dev.perspective.reagraph</id>
+        <name>Reagraph Perspective Component</name>
+        <version>1.0.0-SNAPSHOT</version>
+        <description>WebGL graph visualization for Ignition Perspective powered by reagraph.</description>
+        <requiredIgnitionVersion>8.1.45</requiredIgnitionVersion>
+        <requiredFrameworkVersion>8</requiredFrameworkVersion>
+
+        <depends scope="GD">com.inductiveautomation.perspective</depends>
+
+        <hook scope="G">dev.perspective.reagraph.gateway.ReagraphGatewayHook</hook>
+        <hook scope="D">dev.perspective.reagraph.designer.ReagraphDesignerHook</hook>
+    </module>
+</modules>

@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "description": "Array of graph nodes. Each node must have a unique 'id'. Optional fields: 'label', 'fill', 'size', 'data' (arbitrary metadata).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id":    { "type": "string",  "description": "Unique node identifier" },
+          "label": { "type": "string",  "description": "Display label" },
+          "fill":  { "type": "string",  "description": "Node colour (CSS colour string)" },
+          "size":  { "type": "number",  "description": "Node size override" },
+          "data":  { "type": "object",  "description": "Arbitrary metadata — surfaced in onNodeClick event payload" }
+        },
+        "required": ["id"]
+      },
+      "default": []
+    },
+    "edges": {
+      "type": "array",
+      "description": "Array of graph edges. Each edge must have a unique 'id', a 'source' node id, and a 'target' node id.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id":     { "type": "string", "description": "Unique edge identifier" },
+          "source": { "type": "string", "description": "Source node id" },
+          "target": { "type": "string", "description": "Target node id" },
+          "label":  { "type": "string", "description": "Edge label" }
+        },
+        "required": ["id", "source", "target"]
+      },
+      "default": []
+    },
+    "layoutType": {
+      "type": "string",
+      "description": "Graph layout algorithm",
+      "enum": [
+        "forceDirected2d",
+        "forceDirected3d",
+        "treeTd2d",
+        "treeTd3d",
+        "treeLr2d",
+        "treeLr3d",
+        "radialOut2d",
+        "radialOut3d",
+        "hierarchicalTd",
+        "hierarchicalLr",
+        "circular2d"
+      ],
+      "default": "forceDirected2d"
+    },
+    "theme": {
+      "type": "string",
+      "description": "Visual theme for the graph",
+      "enum": ["light", "dark"],
+      "default": "dark"
+    },
+    "labelType": {
+      "type": "string",
+      "description": "Which labels to render",
+      "enum": ["all", "nodes", "edges", "none"],
+      "default": "all"
+    },
+    "draggable": {
+      "type": "boolean",
+      "description": "Allow nodes to be repositioned by dragging",
+      "default": true
+    },
+    "animated": {
+      "type": "boolean",
+      "description": "Animate layout transitions",
+      "default": true
+    },
+    "cameraMode": {
+      "type": "string",
+      "description": "Camera interaction mode",
+      "enum": ["pan", "rotate", "orbit"],
+      "default": "pan"
+    },
+    "style": {
+      "$ref": "urn:ignition-schema:schemas/style-properties.schema.json",
+      "description": "Standard Perspective style properties (background colour, border, etc.)"
+    }
+  }
+}

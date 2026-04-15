@@ -1,0 +1,8 @@
+{
+  "name": "onCanvasClick",
+  "description": "Fired when the user clicks the canvas background (not a node or edge). Useful for clearing selections.",
+  "schema": {
+    "type": "object",
+    "properties": {}
+  }
+}

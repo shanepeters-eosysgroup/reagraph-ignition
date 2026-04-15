@@ -1,0 +1,12 @@
+{
+  "name": "onNodeClick",
+  "description": "Fired when the user clicks a node",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "nodeId": { "type": "string",  "description": "The id of the clicked node" },
+      "label":  { "type": "string",  "description": "The label of the clicked node" },
+      "data":   { "type": "object",  "description": "The arbitrary metadata attached to the node" }
+    }
+  }
+}

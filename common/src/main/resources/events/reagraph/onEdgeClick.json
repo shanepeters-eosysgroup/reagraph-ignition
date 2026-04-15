@@ -1,0 +1,13 @@
+{
+  "name": "onEdgeClick",
+  "description": "Fired when the user clicks an edge",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "edgeId": { "type": "string", "description": "The id of the clicked edge" },
+      "source": { "type": "string", "description": "Source node id" },
+      "target": { "type": "string", "description": "Target node id" },
+      "label":  { "type": "string", "description": "The edge label" }
+    }
+  }
+}
