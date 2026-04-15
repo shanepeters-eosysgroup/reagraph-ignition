@@ -70,10 +70,9 @@ export interface ReagraphCanvasProps {
 interface NodeCardProps {
   node: any; // InternalGraphNode — typed as any to avoid importing internal types
   style: NodeCardStyle;
-  onClick?: () => void;
 }
 
-const NodeCard: React.FC<NodeCardProps> = ({ node, style, onClick }) => {
+const NodeCard: React.FC<NodeCardProps> = ({ node, style }) => {
   const s: Required<NodeCardStyle> = {
     width:            style.width            ?? 160,
     background:       style.background       ?? "#1e1e2e",
@@ -92,7 +91,6 @@ const NodeCard: React.FC<NodeCardProps> = ({ node, style, onClick }) => {
     // distanceFactor makes the card scale with zoom, like a normal node
     <Html center distanceFactor={120}>
       <div
-        onClick={onClick}
         style={{
           width: s.width,
           background: s.background,
@@ -104,7 +102,7 @@ const NodeCard: React.FC<NodeCardProps> = ({ node, style, onClick }) => {
           cursor: "pointer",
           userSelect: "none",
           boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
-          pointerEvents: "all",
+          pointerEvents: "none",  // Pass events through to canvas so drag works
         }}
       >
         {/* Header */}
@@ -212,15 +210,17 @@ const InnerGraph: React.FC<InnerGraphProps> = (props) => {
       // Custom node renderer — only active when nodeDisplayType === "card"
       renderNode={isCard ? ({ node, opacity }) => (
         <group>
-          {/* Invisible sphere keeps reagraph's click/drag/layout logic working */}
-          <mesh visible={false}>
-            <sphereGeometry args={[8]} />
+          {/* Transparent box behind the card — receives pointer events for
+               click and drag since the Html card has pointerEvents:none */}
+          <mesh
+            onClick={() => onNodeClick?.(node as unknown as GraphNode)}
+          >
+            <boxGeometry args={[14, 10, 0.1]} />
             <meshBasicMaterial transparent opacity={0} />
           </mesh>
           <NodeCard
             node={node}
             style={nodeCard ?? {}}
-            onClick={() => onNodeClick?.(node as unknown as GraphNode)}
           />
         </group>
       ) : undefined}
